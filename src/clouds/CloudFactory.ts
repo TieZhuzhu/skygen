@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { CloudParameters } from '../types'
+import type { CloudParameters, RenderQuality } from '../types'
 import { SimplexNoise } from '../utils/MathHelp'
 import { CloudMesh } from './CloudMesh'
 import type { Loop } from '../core/Loop'
@@ -9,16 +9,14 @@ import type { Loop } from '../core/Loop'
  * 负责创建和管理云系统
  */
 export class CloudFactory {
-  private scene: THREE.Scene
   private loop: Loop
   private cloudMesh: CloudMesh
   private currentParameters: CloudParameters
   private noise: SimplexNoise
 
-  constructor(scene: THREE.Scene, loop: Loop) {
-    this.scene = scene
+  constructor(scene: THREE.Scene, loop: Loop, quality: RenderQuality = 'low') {
     this.loop = loop
-    this.cloudMesh = new CloudMesh(scene)
+    this.cloudMesh = new CloudMesh(scene, quality)
     this.currentParameters = {
       count: 5000,
       dispersion: 200,
@@ -37,23 +35,29 @@ export class CloudFactory {
   }
 
   /**
+   * 更新渲染质量
+   */
+  setQuality(quality: RenderQuality): void {
+    this.cloudMesh.setQuality(quality)
+  }
+
+  /**
    * 生成云朵
    */
   async generateClouds(parameters: CloudParameters): Promise<void> {
-    this.currentParameters = { ...parameters }
-
     // 如果种子改变，重新生成噪声
     if (parameters.seed !== this.currentParameters.seed) {
       this.noise = new SimplexNoise(parameters.seed)
     }
 
+    this.currentParameters = { ...parameters }
     await this.cloudMesh.generate(this.currentParameters, this.noise)
   }
 
   /**
    * 每帧更新（风动效果）
    */
-  private update(delta: number, elapsed: number): void {
+  private update(delta: number, _elapsed: number): void {
     this.cloudMesh.update(
       delta,
       this.currentParameters.windSpeed,

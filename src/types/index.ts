@@ -37,10 +37,30 @@ export interface SceneParameters {
   enableShadows: boolean
 }
 
+// 渲染质量类型
+export type RenderQuality = 'low' | 'medium' | 'high' | 'ultra'
+
+// 渲染参数类型
+export interface RenderParameters {
+  quality: RenderQuality
+}
+
+// 调试参数类型
+export interface DebugParameters {
+  showBoundingBoxes: boolean
+  cloudBoxColor: number
+  groundBoxColor: number
+  skyBoxColor: number
+  precipitationBoxColor: number
+  lightBoxColor: number
+}
+
 // 完整参数类型
 export interface AllParameters {
   clouds: CloudParameters
   weather: WeatherParameters
   scene: SceneParameters
+  render: RenderParameters
+  debug: DebugParameters
 }
 

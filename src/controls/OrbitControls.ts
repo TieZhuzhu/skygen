@@ -24,8 +24,8 @@ export class OrbitControls {
     this.controls.maxDistance = 2000
     this.controls.maxPolarAngle = Math.PI / 2.1 // 限制垂直旋转角度，防止翻转
 
-    // 设置目标点
-    this.controls.target.set(0, 0, 0)
+    // 设置目标点（看向云朵区域）
+    this.controls.target.set(0, 100, 0)
     this.controls.update()
   }
 

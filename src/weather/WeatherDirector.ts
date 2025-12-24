@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import type { Scene } from '../core/Scene'
 import type { Loop } from '../core/Loop'
 import type { WeatherParameters } from '../types'
@@ -34,7 +35,7 @@ export class WeatherDirector {
     }
 
     // 注册更新回调
-    this.loop.addUpdateCallback((delta, elapsed) => this.update(delta, elapsed))
+    this.loop.addUpdateCallback((delta, elapsed) => this.onUpdate(delta, elapsed))
   }
 
   async init(parameters: WeatherParameters): Promise<void> {
@@ -58,16 +59,20 @@ export class WeatherDirector {
     const preset = getWeatherPreset(this.currentParameters.type)
     const mergedParams = { ...this.currentParameters, ...preset }
 
+    console.log(`🌤️ Updating weather to: ${this.currentParameters.type}`, mergedParams)
+
     // 更新天空
     this.skyDome.update(mergedParams)
 
     // 更新降水
     if (this.currentParameters.type === 'rainy' || this.currentParameters.type === 'snowy') {
+      console.log(`Enabling precipitation: ${this.currentParameters.type}`)
       this.precipitation.updateParameters({
         type: this.currentParameters.type,
         intensity: this.currentParameters.intensity
       })
     } else {
+      console.log('Disabling precipitation')
       this.precipitation.dispose()
     }
   }
@@ -75,7 +80,7 @@ export class WeatherDirector {
   /**
    * 每帧更新
    */
-  private update(delta: number, elapsed: number): void {
+  private onUpdate(delta: number, elapsed: number): void {
     this.precipitation.update(delta, elapsed)
   }
 
@@ -87,7 +92,7 @@ export class WeatherDirector {
   }
 
   dispose(): void {
-    this.loop.removeUpdateCallback((delta, elapsed) => this.update(delta, elapsed))
+    this.loop.removeUpdateCallback((delta, elapsed) => this.onUpdate(delta, elapsed))
     this.skyDome.dispose()
     this.precipitation.dispose()
   }

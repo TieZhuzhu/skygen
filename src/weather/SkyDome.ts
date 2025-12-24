@@ -15,8 +15,13 @@ export class SkyDome {
   constructor(scene: THREE.Scene) {
     this.scene = scene
     this.sky = new Sky()
-    this.sky.scale.setScalar(10000) // 天空盒尺寸
+    this.sky.scale.setScalar(5000) // 减小天空盒尺寸，从10000降到5000，提高性能
+    
+    // 优化Sky材质设置
+    this.sky.material.side = THREE.BackSide // 只渲染内侧
+    
     this.scene.add(this.sky)
+    console.log('✅ Sky dome added to scene (optimized)')
 
     // 获取Sky的uniforms以控制参数
     this.skyUniforms = this.sky.material.uniforms
@@ -24,6 +29,12 @@ export class SkyDome {
 
     // 初始化默认参数
     this.updateSunPosition(0.5, 0.25)
+    console.log('Sky initialized with sun position:', {
+      elevation: 0.5,
+      azimuth: 0.25,
+      turbidity: this.skyUniforms['turbidity'].value,
+      rayleigh: this.skyUniforms['rayleigh'].value
+    })
   }
 
   /**

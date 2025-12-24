@@ -55,7 +55,7 @@ export class AssetLoader {
     // 转换为纹理数据
     for (let i = 0; i < size * size; i++) {
       const value = Math.max(0, Math.min(1, noise[i]))
-      const alpha = Math.pow(value, 1.5) // 增强对比度
+      const alpha = Math.pow(value, 0.8) // 降低指数，让云朵更不透明
 
       data[i * 4] = 255 // R
       data[i * 4 + 1] = 255 // G
@@ -65,6 +65,13 @@ export class AssetLoader {
 
     const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat)
     texture.needsUpdate = true
+    
+    console.log('✅ Cloud texture created:', {
+      size: `${size}x${size}`,
+      format: 'RGBA',
+      dataLength: data.length
+    })
+    
     return texture
   }
 

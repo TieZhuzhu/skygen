@@ -21,14 +21,14 @@ export class PerformanceMonitor {
     this.domElement.style.cssText = `
       position: fixed;
       top: 0;
-      right: 0;
+      left: 0;
       z-index: 1000;
       background: rgba(0, 0, 0, 0.7);
       color: #0f0;
       font-family: monospace;
       font-size: 12px;
       padding: 8px;
-      border-radius: 0 0 0 8px;
+      border-radius: 0 0 8px 0;
       pointer-events: none;
     `
     document.body.appendChild(this.domElement)
@@ -46,7 +46,20 @@ export class PerformanceMonitor {
       this.fps = Math.round((this.frameCount * 1000) / delta)
       this.frameCount = 0
       this.lastTime = currentTime
-      this.domElement.textContent = `FPS: ${this.fps}`
+      
+      // 显示FPS，颜色根据性能调整
+      const color = this.fps >= 50 ? '#0f0' : this.fps >= 30 ? '#ff0' : '#f00'
+      let html = `<div style="color: ${color}; font-weight: bold">FPS: ${this.fps}</div>`
+      
+      // 显示内存使用（如果可用）
+      if (performance && (performance as any).memory) {
+        const memory = (performance as any).memory
+        const usedMB = (memory.usedJSHeapSize / 1048576).toFixed(1)
+        const totalMB = (memory.jsHeapSizeLimit / 1048576).toFixed(0)
+        html += `<div style="color: #0af; font-size: 10px">内存: ${usedMB}MB/${totalMB}MB</div>`
+      }
+      
+      this.domElement.innerHTML = html
     }
 
     requestAnimationFrame(() => this.update())

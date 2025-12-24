@@ -22,6 +22,7 @@ export class Precipitation {
    * 创建降水效果
    */
   create(type: 'rain' | 'snow', intensity: number, count: number = 10000): void {
+    console.log(`🌧️ Creating precipitation: type=${type}, intensity=${intensity}, count=${count}`)
     this.dispose() // 清理旧的
 
     this.type = type
@@ -40,7 +41,8 @@ export class Precipitation {
       positions[i * 3 + 2] = (Math.random() - 0.5) * 2000 // z
 
       speeds[i] = 0.5 + Math.random() * 0.5 // 随机速度
-      sizes[i] = type === 'rain' ? 0.1 + Math.random() * 0.1 : 0.2 + Math.random() * 0.3
+      // 大幅增加粒子尺寸，让雨滴和雪花更明显
+      sizes[i] = type === 'rain' ? 2.0 + Math.random() * 3.0 : 4.0 + Math.random() * 6.0
     }
 
     this.geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
@@ -120,14 +122,25 @@ export class Precipitation {
         
         // GPU循环：粒子落下后自动回到顶部
         float cycleHeight = 1000.0;
-        pos.y = mod(pos.y - time * fallSpeed * speed * intensity, cycleHeight) - cycleHeight * 0.5;
+        float groundLevel = -100.0; // 地面高度
         
-        // 根据高度调整透明度（距离越远越透明）
+        // 粒子从高处落下
+        pos.y = mod(pos.y - time * fallSpeed * speed * intensity, cycleHeight) + groundLevel;
+        
+        // 如果粒子接近地面，让它消失
+        float fadeStart = groundLevel + 50.0; // 距离地面50单位开始消失
+        float groundFade = smoothstep(groundLevel, fadeStart, pos.y);
+        
+        // 根据高度调整透明度
         float distance = length(pos);
-        vOpacity = intensity * (1.0 - smoothstep(0.0, 1000.0, distance)) * (1.0 - smoothstep(-500.0, 500.0, pos.y));
+        float distanceFade = 1.0 - smoothstep(0.0, 1000.0, distance);
+        float heightFade = 1.0 - smoothstep(400.0, 800.0, pos.y); // 太高也消失
+        
+        vOpacity = intensity * distanceFade * heightFade * groundFade;
         
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-        gl_PointSize = size * (300.0 / -mvPosition.z) * intensity;
+        // 增大粒子尺寸，让雨滴和雪花更明显
+        gl_PointSize = size * (1000.0 / -mvPosition.z) * intensity * 2.0;
         gl_Position = projectionMatrix * mvPosition;
       }
     `
